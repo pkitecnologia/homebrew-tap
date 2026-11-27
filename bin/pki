@@ -3,4 +3,6 @@
 PKI_HOME="${PKI_HOME:-$HOME/PKI}"
 [ -d "$PKI_HOME/.claude" ] || { echo "pki: $PKI_HOME ainda não foi preparado; rode: agentes instalar" >&2; exit 1; }
 cd "$PKI_HOME" || exit 1
+# Sem argumentos, a primeira mensagem faz o maestro cumprir o início da sessão (cron da agenda).
+[ $# -gt 0 ] || set -- "Início da sessão"
 exec claude --agent pki-core:pki-maestro --name pki-maestro "$@"

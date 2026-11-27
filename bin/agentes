@@ -2,7 +2,7 @@
 # Instalador e atualizador da frota de agentes da PKI Tecnologia.
 set -euo pipefail
 
-VERSAO="0.3.0"
+VERSAO="0.3.1"
 ORG=pkitecnologia
 REPO="$ORG/PKI-Agentes"
 MARKET=pki-agentes
