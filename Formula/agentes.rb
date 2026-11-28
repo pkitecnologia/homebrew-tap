@@ -1,14 +1,15 @@
 class Agentes < Formula
   desc "Instalador e atualizador da frota de agentes da PKI Tecnologia"
   homepage "https://github.com/pkitecnologia/homebrew-tap"
-  url "https://github.com/pkitecnologia/homebrew-tap/archive/refs/tags/v0.3.1.tar.gz"
-  sha256 "aa3ae221778fe8dd7045499d03bd13674c7449be256fb5202d986c35cce619c8"
+  url "https://github.com/pkitecnologia/homebrew-tap/archive/refs/tags/v0.4.0.tar.gz"
+  sha256 "2dc1bff08240eb75f85c33a09c90e6e99886e7602c704eb8c5cc656dbbd17a88"
   license :cannot_represent
 
   depends_on "gh"
   depends_on "git"
   depends_on "herdr"
   depends_on "jq"
+  depends_on "netdefense-io/tap/ndcli"
 
   def install
     bin.install "bin/agentes", "bin/pki"
