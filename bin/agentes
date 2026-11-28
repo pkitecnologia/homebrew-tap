@@ -2,7 +2,7 @@
 # Instalador e atualizador da frota de agentes da PKI Tecnologia.
 set -euo pipefail
 
-VERSAO="0.3.1"
+VERSAO="0.4.0"
 ORG=pkitecnologia
 REPO="$ORG/PKI-Agentes"
 MARKET=pki-agentes
@@ -26,7 +26,8 @@ O que o "instalar" faz:
   - liga a atualização automática do marketplace $MARKET e o idioma português do Brasil nas sessões do PKI_HOME;
   - instala no escopo de usuário todos os plugins do marketplace, inclusive os novos, e migra
     instalações antigas do escopo de projeto;
-  - desliga os plugins da frota no ~/.claude/settings.json e liga-os só no PKI_HOME.
+  - desliga os plugins da frota no ~/.claude/settings.json e liga-os só no PKI_HOME;
+  - confere o login do ndcli, que o MCP do NetDefense (plugin pki-core) usa.
 
 Depois, para abrir o maestro: pki
 
@@ -41,7 +42,7 @@ erro() { printf '\nagentes: %s\n' "$*" >&2; exit 1; }
 programas() {
   passo "Programas obrigatórios"
   local c faltam=""
-  for c in gh jq git herdr; do command -v "$c" >/dev/null || faltam="$faltam $c"; done
+  for c in gh jq git herdr ndcli; do command -v "$c" >/dev/null || faltam="$faltam $c"; done
   [ -z "$faltam" ] || erro "faltam:$faltam. Rode: brew reinstall $ORG/tap/agentes"
   if ! command -v claude >/dev/null; then
     aviso "Claude Code não encontrado; instalando pelo instalador oficial."
@@ -49,7 +50,7 @@ programas() {
     export PATH="$HOME/.local/bin:$PATH"
     command -v claude >/dev/null || erro "Claude Code instalado, mas fora do PATH. Abra um terminal novo e rode de novo: agentes instalar"
   fi
-  aviso "gh, jq, git, herdr e claude presentes."
+  aviso "gh, jq, git, herdr, ndcli e claude presentes."
 }
 
 github() {
@@ -140,6 +141,16 @@ atalho_antigo() {
   done
 }
 
+# O MCP do NetDefense vem no plugin pki-core; a sessão dele é a do ndcli.
+netdefense() {
+  passo "NetDefense"
+  if ndcli auth me >/dev/null 2>&1; then aviso "ndcli com login; o MCP do NetDefense usa essa sessão."
+  else aviso "ATENÇÃO: ndcli sem login. Rode: ndcli auth login"; fi
+  if jq -e '.mcpServers.netdefense' "$HOME/.claude.json" >/dev/null 2>&1; then
+    aviso "ATENÇÃO: há um MCP netdefense no escopo de usuário, além do que vem no plugin pki-core. Remova o seu com: claude mcp remove --scope user netdefense"
+  fi
+}
+
 herdr_claude() {
   passo "Herdr"
   herdr integration install claude >/dev/null && aviso "integração do Herdr com o Claude Code instalada."
@@ -152,6 +163,7 @@ instalar() {
   marketplace
   plugins
   herdr_claude
+  netdefense
   atalho_antigo
   passo "Pronto"
   aviso "Para abrir o maestro, numa aba do Herdr: pki"
