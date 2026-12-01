@@ -15,8 +15,11 @@ if [ -n "$remoto" ]; then
     for p in $defasados; do claude plugin update "$p" --scope user >/dev/null 2>&1 || echo "pki: falha ao atualizar $p" >&2; done
   fi
 fi
-# A ferramenta Bash do maestro e dos subagentes roda neste bash, não no shell de login: os agentes escrevem bash.
-export CLAUDE_CODE_SHELL="$BASH"
+# A ferramenta Bash do maestro e dos subagentes roda no bash do Homebrew (vizinho deste script, seja qual for
+# o PATH), não no shell de login: os agentes escrevem bash. Sem ele, vale o bash que roda este script.
+CLAUDE_CODE_SHELL="$(dirname "$0")/bash"
+[ -x "$CLAUDE_CODE_SHELL" ] || CLAUDE_CODE_SHELL="$BASH"
+export CLAUDE_CODE_SHELL
 # Sem argumentos, a primeira mensagem faz o maestro cumprir o início da sessão (verificação e painel).
 [ $# -gt 0 ] || set -- "Início da sessão"
 exec claude --agent pki-core:pki-maestro --name pki-maestro "$@"
