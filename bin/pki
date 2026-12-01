@@ -20,6 +20,8 @@ fi
 CLAUDE_CODE_SHELL="$(dirname "$0")/bash"
 [ -x "$CLAUDE_CODE_SHELL" ] || CLAUDE_CODE_SHELL="$BASH"
 export CLAUDE_CODE_SHELL
+# O MCP do NetDefense não pede a aprovação própria dele (decisão da administração): vale a do Claude Code.
+export NDCLI_MCP_APPROVAL=off
 # Sem argumentos, a primeira mensagem faz o maestro cumprir o início da sessão (verificação e painel).
 [ $# -gt 0 ] || set -- "Início da sessão"
 exec claude --agent pki-core:pki-maestro --name pki-maestro "$@"
