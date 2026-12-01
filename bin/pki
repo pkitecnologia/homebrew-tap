@@ -3,6 +3,18 @@
 PKI_HOME="${PKI_HOME:-$HOME/PKI}"
 [ -d "$PKI_HOME/.claude" ] || { echo "pki: $PKI_HOME ainda não foi preparado; rode: agentes instalar" >&2; exit 1; }
 cd "$PKI_HOME" || exit 1
-# Sem argumentos, a primeira mensagem faz o maestro cumprir o início da sessão (cron da agenda).
+# Plugins na versão da main antes de abrir: a sessão só carrega o que está instalado quando ela começa.
+# Sem rede ou com falha na atualização, abre com o que há; a verificação da sessão avisa.
+remoto="$(gh api repos/pkitecnologia/PKI-Agentes/commits/main --jq .sha 2>/dev/null)"
+if [ -n "$remoto" ]; then
+  defasados="$(jq -r --arg r "$remoto" '.plugins | to_entries[] | select(.key | endswith("@pki-agentes"))
+    | select(.value | any(.scope == "user" and .gitCommitSha != $r)) | .key' "$HOME/.claude/plugins/installed_plugins.json" 2>/dev/null)"
+  if [ -n "$defasados" ]; then
+    echo "pki: atualizando os plugins para a main (${remoto:0:7})..." >&2
+    claude plugin marketplace update pki-agentes >/dev/null 2>&1
+    for p in $defasados; do claude plugin update "$p" --scope user >/dev/null 2>&1 || echo "pki: falha ao atualizar $p" >&2; done
+  fi
+fi
+# Sem argumentos, a primeira mensagem faz o maestro cumprir o início da sessão (verificação e painel).
 [ $# -gt 0 ] || set -- "Início da sessão"
 exec claude --agent pki-core:pki-maestro --name pki-maestro "$@"
