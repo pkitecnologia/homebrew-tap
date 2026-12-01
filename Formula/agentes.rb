@@ -6,6 +6,7 @@ class Agentes < Formula
   license :cannot_represent
 
   depends_on "bash"
+  depends_on "bitwarden-cli"
   depends_on "gh"
   depends_on "git"
   depends_on "herdr"

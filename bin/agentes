@@ -2,7 +2,7 @@
 # Instalador e atualizador da frota de agentes da PKI Tecnologia.
 set -euo pipefail
 
-VERSAO="0.4.4"
+VERSAO="0.4.5"
 ORG=pkitecnologia
 REPO="$ORG/PKI-Agentes"
 MARKET=pki-agentes
@@ -27,7 +27,8 @@ O que o "instalar" faz:
   - instala no escopo de usuário todos os plugins do marketplace, inclusive os novos, e migra
     instalações antigas do escopo de projeto;
   - desliga os plugins da frota no ~/.claude/settings.json e liga-os só no PKI_HOME;
-  - confere o login do ndcli, que o MCP do NetDefense (plugin pki-core) usa.
+  - confere o login do ndcli, que o MCP do NetDefense (plugin pki-core) usa;
+  - confere o login do bw (Bitwarden), o cofre dos segredos compartilhados.
 
 Depois, para abrir o maestro: pki
 
@@ -42,7 +43,7 @@ erro() { printf '\nagentes: %s\n' "$*" >&2; exit 1; }
 programas() {
   passo "Programas obrigatórios"
   local c faltam=""
-  for c in gh jq git herdr ndcli; do command -v "$c" >/dev/null || faltam="$faltam $c"; done
+  for c in gh jq git herdr ndcli bw; do command -v "$c" >/dev/null || faltam="$faltam $c"; done
   [ -z "$faltam" ] || erro "faltam:$faltam. Rode: brew reinstall $ORG/tap/agentes"
   if ! command -v claude >/dev/null; then
     aviso "Claude Code não encontrado; instalando pelo instalador oficial."
@@ -50,7 +51,7 @@ programas() {
     export PATH="$HOME/.local/bin:$PATH"
     command -v claude >/dev/null || erro "Claude Code instalado, mas fora do PATH. Abra um terminal novo e rode de novo: agentes instalar"
   fi
-  aviso "gh, jq, git, herdr, ndcli e claude presentes."
+  aviso "gh, jq, git, herdr, ndcli, bw e claude presentes."
 }
 
 github() {
@@ -141,6 +142,14 @@ atalho_antigo() {
   done
 }
 
+# Os segredos compartilhados ficam no Bitwarden; quem entra e desbloqueia o cofre é o operador.
+cofre() {
+  passo "Bitwarden"
+  if [ "$(bw --nointeraction status 2>/dev/null | jq -r '.status // empty' 2>/dev/null)" = unauthenticated ]; then
+    aviso "ATENÇÃO: bw sem login. Rode: bw login"
+  else aviso "bw com login; o cofre é desbloqueado pelo operador quando um agente pedir."; fi
+}
+
 # O MCP do NetDefense vem no plugin pki-core; a sessão dele é a do ndcli.
 netdefense() {
   passo "NetDefense"
@@ -164,6 +173,7 @@ instalar() {
   plugins
   herdr_claude
   netdefense
+  cofre
   atalho_antigo
   passo "Pronto"
   aviso "Para abrir o maestro, numa aba do Herdr: pki"
