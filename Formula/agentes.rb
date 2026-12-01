@@ -1,10 +1,11 @@
 class Agentes < Formula
   desc "Instalador e atualizador da frota de agentes da PKI Tecnologia"
   homepage "https://github.com/pkitecnologia/homebrew-tap"
-  url "https://github.com/pkitecnologia/homebrew-tap/archive/refs/tags/v0.4.1.tar.gz"
-  sha256 "ec76936d8ce4b80d54526c8d8f02370caaf3a877141566c0372ffab5093c9621"
+  url "https://github.com/pkitecnologia/homebrew-tap/archive/refs/tags/v0.4.2.tar.gz"
+  sha256 "d9373bbd1813feaa282e3bc395cdf014c7843d1cb6a6879a721431752b34a553"
   license :cannot_represent
 
+  depends_on "bash"
   depends_on "gh"
   depends_on "git"
   depends_on "herdr"
