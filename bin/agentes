@@ -2,7 +2,7 @@
 # Instalador e atualizador da frota de agentes da PKI Tecnologia.
 set -euo pipefail
 
-VERSAO="0.4.5"
+VERSAO="0.4.6"
 ORG=pkitecnologia
 REPO="$ORG/PKI-Agentes"
 MARKET=pki-agentes
@@ -28,7 +28,8 @@ O que o "instalar" faz:
     instalações antigas do escopo de projeto;
   - desliga os plugins da frota no ~/.claude/settings.json e liga-os só no PKI_HOME;
   - confere o login do ndcli, que o MCP do NetDefense (plugin pki-core) usa;
-  - confere o login do bw (Bitwarden), o cofre dos segredos compartilhados.
+  - confere o login do bw (Bitwarden), o cofre dos segredos compartilhados;
+  - confere a conta do gog, o acesso dos agentes ao Google Workspace.
 
 Depois, para abrir o maestro: pki
 
@@ -43,7 +44,7 @@ erro() { printf '\nagentes: %s\n' "$*" >&2; exit 1; }
 programas() {
   passo "Programas obrigatórios"
   local c faltam=""
-  for c in gh jq git herdr ndcli bw; do command -v "$c" >/dev/null || faltam="$faltam $c"; done
+  for c in gh jq git herdr ndcli bw gog; do command -v "$c" >/dev/null || faltam="$faltam $c"; done
   [ -z "$faltam" ] || erro "faltam:$faltam. Rode: brew reinstall $ORG/tap/agentes"
   if ! command -v claude >/dev/null; then
     aviso "Claude Code não encontrado; instalando pelo instalador oficial."
@@ -51,7 +52,7 @@ programas() {
     export PATH="$HOME/.local/bin:$PATH"
     command -v claude >/dev/null || erro "Claude Code instalado, mas fora do PATH. Abra um terminal novo e rode de novo: agentes instalar"
   fi
-  aviso "gh, jq, git, herdr, ndcli, bw e claude presentes."
+  aviso "gh, jq, git, herdr, ndcli, bw, gog e claude presentes."
 }
 
 github() {
@@ -150,6 +151,13 @@ cofre() {
   else aviso "bw com login; o cofre é desbloqueado pelo operador quando um agente pedir."; fi
 }
 
+# O gog age no Google Workspace com a conta do operador; quem autoriza a conta é ele.
+workspace() {
+  passo "Google Workspace"
+  if gog auth list --no-input --plain 2>/dev/null | grep -q '@'; then aviso "gog com conta autorizada."
+  else aviso "ATENÇÃO: gog sem conta autorizada. Peça ao maestro: \"prepare o gog\"."; fi
+}
+
 # O MCP do NetDefense vem no plugin pki-core; a sessão dele é a do ndcli.
 netdefense() {
   passo "NetDefense"
@@ -174,6 +182,7 @@ instalar() {
   herdr_claude
   netdefense
   cofre
+  workspace
   atalho_antigo
   passo "Pronto"
   aviso "Para abrir o maestro, numa aba do Herdr: pki"
